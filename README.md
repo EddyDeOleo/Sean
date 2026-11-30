@@ -137,6 +137,39 @@ In every mode the backend runs on your Windows computer, because it reads your r
 
 The game and **Play the demo** need no backend in any mode.
 
+### Starting the SEAN Agent
+
+The local repository investigation agent currently supports **Windows only**. The deployed frontend and the local agent are separate components, so their platform support differs:
+
+| Platform | Deployed site and **Play the demo** | Local agent and repository investigation |
+|---|---|---|
+| Windows 10/11 | Supported | Supported |
+| macOS | Supported | Not supported |
+| Linux | Supported | Not supported |
+
+**Windows (PowerShell).** From the repository root, with the backend installed as in Getting started:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\start_agent.ps1 -AllowedOrigin https://sean-local-web-preview.netlify.app
+```
+
+Keep that terminal open while you use Sean. The pairing code appears in it. Mode A below has the origin rules and the
+pairing steps.
+
+**macOS and Linux.** These limitations in the current code are known and have not been resolved:
+
+1. **Git is refused outside Windows.** The guarded Git runner contains each Git process with a Windows Job Object and has no
+   equivalent elsewhere. Rather than run Git uncontained, it fails every Git call on other systems
+   (`backend/app/core/git_runner.py`).
+2. **The data directory depends on `%LOCALAPPDATA%`.** Without it, the repository registry cannot be read or changed, so
+   repositories cannot be added (`backend/app/core/paths.py`, `backend/app/modules/repository/registry.py`).
+3. **The pinned backend install is Windows-only.** `backend/requirements.txt` pins `pywin32`, which has no wheel for other
+   systems, so `pip install -r` as pinned does not complete there.
+
+A Unix startup script, or a manual `uvicorn` command, would start an agent that cannot investigate a repository, so none is
+documented. Support for these systems would need changes to the backend that have not been made or approved. Sean has not been
+run on macOS or Linux.
+
 ### A. Web app + local agent
 
 1. Open the Sean site, <https://sean-local-web-preview.netlify.app>, in Chrome or Edge.
